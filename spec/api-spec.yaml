@@ -1,0 +1,166 @@
+openapi: 3.1.0
+info:
+  title: Task Api
+  description: Task Api to query, start, and stop the time tracking of tasks
+  version: 1.0.0
+servers:
+  - url: 'https'
+paths:
+  /task:
+    get:
+      description: Returns all tasks
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+    post:
+      description: Creates a new object with a new id. If posted with an id, this id might be ignored
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Task'
+      responses:
+        '202':
+          description: Successfully created the object and returned the persisted version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Some validation failure occured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /task/{id}:
+    get:
+      description: Gets the task with the id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          description: No task with id found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    put:
+       description: Update the task
+       parameters:
+         - name: id
+           in: path
+           required: true
+           schema:
+             type: string
+             format: uuid
+       requestBody:
+         content:
+           application/json:
+             schema:
+               $ref: '#/components/schemas/Task'
+       responses:
+         '200':
+           description: Successful response
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/Task'
+         '404':
+           description: No task with id found
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/ApiError'
+    delete:
+      description: Deletes the task with the given id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Successful deleted
+        '404':
+          description: No task with id found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /task/{id}/status:
+    put:
+      description: Gets the task with the id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Status'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          description: No task with id found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+components:
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        running:
+          type: boolean
+        started_at:
+          type: integer
+          format: int64
+        stopped_at:
+          type: integer
+          format: int64
+    Status:
+      type: object
+      properties:
+        running:
+          type: boolean
+    ApiError:
+      type: object
+      properties:
+        code:
+          type: integer
+        description:
+          type: string
